@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23178066'/%3E%3Cpath d='M18 22h28v22H18z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='38' cy='33' r='3.5' fill='white'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <!-- Tailwind CSS (CDN runtime build) -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -20,7 +20,7 @@
     darkMode: 'class',
     theme: {
       extend: {
-        fontFamily: { sans: ['Manrope', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'] },
+        fontFamily: { mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'], sans: ['Manrope', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'] },
         colors: {
           brand: { 50: '#effaf6', 100: '#d6f3e8', 200: '#b0e6d3', 300: '#7bd3b8', 400: '#45b998', 500: '#22a07f', 600: '#178066', 700: '#146653', 800: '#125244', 900: '#104439' }
         },
@@ -39,6 +39,8 @@
       var dark = saved ? saved === 'dark' : attr ? attr === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
       if (dark) document.documentElement.classList.add('dark');
     } catch (e) { /* storage blocked: fall back to light */ }
+    // Inside the control panel (index.html) the panel shows the brand, so the ledger hides its own mark.
+    try { if (window.self !== window.top) document.documentElement.classList.add('embedded'); } catch (e) { document.documentElement.classList.add('embedded'); }
   })();
 </script>
 
@@ -53,27 +55,29 @@
   @layer components {
     .card       { @apply bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-card dark:shadow-none; }
     .card-head  { @apply flex items-start justify-between gap-3 px-4 sm:px-5 pt-4 sm:pt-5 pb-3; }
-    .card-title { @apply text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2; }
+    .card-title { @apply text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2; }
     .card-sub   { @apply text-xs text-slate-500 dark:text-slate-400 mt-0.5; }
     .card-body  { @apply px-4 sm:px-5 pb-4 sm:pb-5; }
     .label      { @apply block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5; }
-    .input      { @apply w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition disabled:opacity-50 disabled:cursor-not-allowed; }
-    .btn        { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 disabled:opacity-50 disabled:cursor-not-allowed; }
+    .input      { @apply w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+    .btn        { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 disabled:opacity-50 disabled:cursor-not-allowed; }
     .btn-primary   { @apply bg-brand-600 hover:bg-brand-700 text-white; }
     .btn-secondary { @apply bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800; }
     .btn-ghost     { @apply text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800; }
     .btn-danger    { @apply bg-rose-600 hover:bg-rose-700 text-white; }
-    .btn-icon   { @apply inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50; }
-    .chip       { @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium cursor-pointer select-none transition border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800; }
+    .btn-icon   { @apply inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50; }
+    .chip       { @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium cursor-pointer select-none transition-colors border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800; }
     .chip-on    { @apply bg-slate-900 border-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:border-white dark:text-slate-900 dark:hover:bg-slate-200; }
     .badge      { @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap; }
     .th         { @apply px-3 py-2.5 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap; }
     .td         { @apply px-3 py-3 text-sm text-slate-700 dark:text-slate-200 align-middle; }
-    .stat-value { @apply text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums; }
+    .stat-value { @apply font-mono tabular-nums text-2xl font-medium text-slate-900 dark:text-white; }
+    .fig        { @apply font-mono tabular-nums; }
     .menu-item  { @apply w-full flex items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800; }
-    .s-tab      { @apply px-3 py-2 text-sm font-semibold text-slate-500 dark:text-slate-400 border-b-2 border-transparent -mb-px hover:text-slate-900 dark:hover:text-white transition; }
+    .s-tab      { @apply px-3 py-2 text-sm font-semibold text-slate-500 dark:text-slate-400 border-b-2 border-transparent -mb-px hover:text-slate-900 dark:hover:text-white transition-colors; }
     .s-tab-on   { @apply text-brand-700 dark:text-brand-400 border-brand-600 dark:border-brand-400; }
-    .bar        { @apply h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden; }
+    .stamp      { @apply inline-flex items-center gap-1 rounded-md border border-brand-600/30 dark:border-brand-400/30 px-2 py-0.5 text-[11px] font-medium text-brand-700 dark:text-brand-400 whitespace-nowrap; }
+    .bar        { @apply h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden; }
     .bar > div  { @apply h-full rounded-full transition-[width] duration-500; }
   }
 </style>
@@ -113,10 +117,10 @@
   .switch input:disabled + .track { opacity: .5; }
 
   /* Split mode options */
-  .split-opt { border: 1px solid #cbd5e1; border-radius: .75rem; padding: .55rem .65rem; cursor: pointer; display: flex; flex-direction: column; gap: .1rem; transition: border-color .15s, background .15s; }
+  .split-opt { border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; transition: border-color .15s, background .15s; }
   .dark .split-opt { border-color: #334155; }
-  .split-opt b { font-size: .8rem; font-weight: 700; }
-  .split-opt small { font-size: .68rem; color: #64748b; }
+  .split-opt b { font-size: 13px; font-weight: 600; }
+  .split-opt small { font-size: 12px; color: #64748b; }
   .split-opt.split-on { border-color: #178066; background: rgba(34,160,127,.08); }
   .split-opt:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(34,160,127,.35); }
 
@@ -144,6 +148,9 @@
 
   /* Printable statement is hidden on screen */
   #statement { display: none; }
+
+  /* Inside the control panel */
+  html.embedded .embed-hide { display: none; }
 </style>
 </head>
 
@@ -154,7 +161,7 @@
     <div class="card w-full max-w-md p-6 sm:p-8">
       <div class="flex items-center gap-3 mb-5">
         <div class="h-10 w-10 shrink-0 rounded-xl bg-brand-600 text-white flex items-center justify-center"><i data-icon="wallet" class="h-5 w-5"></i></div>
-        <div class="min-w-0"><h1 class="text-base font-extrabold tracking-tight">Co-Founder Expense Ledger</h1><p id="gate-sub" class="text-xs text-slate-500 dark:text-slate-400">Connecting</p></div>
+        <div class="min-w-0"><h1 class="text-base font-semibold">Co-Founder Expense Ledger</h1><p id="gate-sub" class="text-xs text-slate-500 dark:text-slate-400">Connecting</p></div>
       </div>
       <div id="gate-body"></div>
     </div>
@@ -167,9 +174,9 @@
   <header id="app-header" class="sticky z-30 bg-white/85 dark:bg-slate-950/85 backdrop-blur border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="h-9 w-9 shrink-0 rounded-xl bg-brand-600 text-white flex items-center justify-center"><i data-icon="wallet" class="h-5 w-5"></i></div>
+        <div class="embed-hide h-9 w-9 shrink-0 rounded-xl bg-brand-600 text-white flex items-center justify-center"><i data-icon="wallet" class="h-5 w-5"></i></div>
         <div class="min-w-0">
-          <h1 class="text-base font-extrabold leading-tight tracking-tight truncate">Co-Founder Expense Ledger</h1>
+          <h1 class="text-base font-semibold leading-tight truncate">Co-Founder Expense Ledger</h1>
           <p class="text-xs text-slate-500 dark:text-slate-400 truncate"><span id="company-label"></span><span id="user-email" class="hidden sm:inline"></span></p>
         </div>
       </div>
@@ -189,7 +196,7 @@
           </div>
         </div>
         <button type="button" id="theme-btn" class="btn-icon" aria-label="Toggle dark mode"></button>
-        <button type="button" id="signout-btn" class="btn-icon" aria-label="Sign out" title="Sign out"><i data-icon="logout" class="h-[18px] w-[18px]"></i></button>
+        <button type="button" id="signout-btn" class="btn-icon embed-hide" aria-label="Sign out" title="Sign out"><i data-icon="logout" class="h-[18px] w-[18px]"></i></button>
         <button type="button" id="settings-btn" class="btn-icon needs-ready" aria-label="Settings"><i data-icon="settings" class="h-[18px] w-[18px]"></i></button>
       </div>
     </div>
@@ -224,8 +231,8 @@
         <div class="card transition-shadow needs-ready needs-write" id="form-card">
           <div class="card-head">
             <div>
-              <h2 class="card-title"><i data-icon="receipt" class="h-4 w-4 text-brand-600 dark:text-brand-400"></i><span id="form-title">Log an expense</span></h2>
-              <p class="card-sub">Itemise the cost, convert it to SAR and decide how it is shared.</p>
+              <h2 class="card-title"><i data-icon="receipt" class="h-4 w-4 text-slate-400 dark:text-slate-500"></i><span id="form-title">Log an expense</span></h2>
+              <p class="card-sub">Itemise the cost, convert it to SAR and decide how it is shared</p>
             </div>
             <button type="button" id="form-cancel" class="btn btn-ghost hidden !px-2 !py-1 text-xs">Cancel</button>
           </div>
@@ -259,14 +266,14 @@
                 <label class="label" for="f-base">Base item price</label>
                 <div class="relative">
                   <input id="f-base" type="number" min="0" step="0.01" inputmode="decimal" class="input pr-14 tabular-nums" placeholder="0.00">
-                  <span id="f-base-cur" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SAR</span>
+                  <span id="f-base-cur" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">SAR</span>
                 </div>
               </div>
               <div>
                 <label class="label" for="f-rate">Rate to SAR</label>
                 <div class="relative">
                   <input id="f-rate" type="number" min="0" step="0.0001" inputmode="decimal" class="input pr-12 tabular-nums">
-                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SAR</span>
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">SAR</span>
                 </div>
                 <p id="f-rate-hint" class="text-[11px] text-slate-500 mt-1"></p>
               </div>
@@ -306,6 +313,7 @@
                 <label class="split-opt"><input type="radio" name="split" value="custom" class="sr-only"><b>Custom</b><small>Pick people and %</small></label>
                 <label class="split-opt"><input type="radio" name="split" value="payer" class="sr-only"><b>Payer only</b><small>Not shared</small></label>
               </div>
+              <p id="split-equal-note" class="hidden mt-2 text-xs text-slate-500 dark:text-slate-400"><span id="split-equal-names"></span> <button type="button" id="split-equal-all" class="font-semibold underline">Include everyone</button></p>
               <div id="split-custom" class="hidden mt-3 rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
                 <div id="split-custom-rows" class="space-y-2"></div>
                 <div class="flex items-center justify-between pt-1">
@@ -321,7 +329,7 @@
             </div>
 
             <!-- Live totals -->
-            <div id="preview" class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-3 text-sm" aria-live="polite"></div>
+            <div id="preview" class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm" aria-live="polite"></div>
 
             <div class="flex items-center gap-2 pt-1">
               <button type="submit" id="form-submit" class="btn btn-primary flex-1"></button>
@@ -342,8 +350,8 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h2 class="card-title"><i data-icon="pie" class="h-4 w-4 text-brand-600 dark:text-brand-400"></i>Spending by category</h2>
-              <p class="card-sub">Where the capital has gone, in SAR.</p>
+              <h2 class="card-title"><i data-icon="pie" class="h-4 w-4 text-slate-400 dark:text-slate-500"></i>Spending by category</h2>
+              <p class="card-sub">Where the capital has gone, in SAR</p>
             </div>
           </div>
           <div class="card-body flex flex-col sm:flex-row items-center gap-5">
@@ -356,15 +364,15 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h2 class="card-title"><i data-icon="banknote" class="h-4 w-4 text-brand-600 dark:text-brand-400"></i>Capital fronted by each co-founder</h2>
-              <p class="card-sub">Who has paid, what their share of the costs is, and where that leaves them.</p>
+              <h2 class="card-title"><i data-icon="banknote" class="h-4 w-4 text-slate-400 dark:text-slate-500"></i>Capital fronted by each co-founder</h2>
+              <p class="card-sub">Who has paid, what their share of the costs is, and where that leaves them</p>
             </div>
           </div>
           <div class="card-body">
             <div class="flex items-end justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
               <div>
                 <p class="text-xs text-slate-500 dark:text-slate-400">Total capital invested</p>
-                <p id="cap-total" class="text-3xl font-extrabold tracking-tight tabular-nums"></p>
+                <p id="cap-total" class="fig text-3xl font-medium"></p>
               </div>
               <p id="cap-meta" class="text-xs text-slate-500 dark:text-slate-400 text-right"></p>
             </div>
@@ -376,8 +384,8 @@
         <div class="card" id="repay-card">
           <div class="card-head">
             <div>
-              <h2 class="card-title"><i data-icon="scale" class="h-4 w-4 text-brand-600 dark:text-brand-400"></i>Debts and repayments</h2>
-              <p class="card-sub">Who owes whom, and how much has already been paid back.</p>
+              <h2 class="card-title"><i data-icon="scale" class="h-4 w-4 text-slate-400 dark:text-slate-500"></i>Debts and repayments</h2>
+              <p class="card-sub">Who owes whom, and how much has already been paid back</p>
             </div>
           </div>
           <div class="card-body space-y-4">
@@ -386,7 +394,7 @@
             <div id="rp-plan"></div>
 
             <form id="repay-form" class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-3 needs-ready needs-write" novalidate>
-              <p class="text-sm font-bold">Record a repayment</p>
+              <p class="text-sm font-semibold">Record a repayment</p>
               <div class="grid grid-cols-2 gap-2">
                 <div><label class="label" for="r-from">From</label><select id="r-from" class="input"></select></div>
                 <div><label class="label" for="r-to">To</label><select id="r-to" class="input"></select></div>
@@ -394,7 +402,7 @@
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="label" for="r-amount">Amount</label>
-                  <div class="relative"><input id="r-amount" type="number" min="0" step="0.01" inputmode="decimal" class="input pr-12 tabular-nums" placeholder="0.00"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">SAR</span></div>
+                  <div class="relative"><input id="r-amount" type="number" min="0" step="0.01" inputmode="decimal" class="input pr-12 tabular-nums" placeholder="0.00"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">SAR</span></div>
                 </div>
                 <div><label class="label" for="r-date">Date</label><input id="r-date" type="datetime-local" class="input"></div>
               </div>
@@ -417,7 +425,7 @@
     <section class="card" id="tx-card" aria-label="Transaction history">
       <div class="card-head flex-col sm:flex-row sm:items-center">
         <div>
-          <h2 class="card-title"><i data-icon="file" class="h-4 w-4 text-brand-600 dark:text-brand-400"></i>Transaction history</h2>
+          <h2 class="card-title"><i data-icon="file" class="h-4 w-4 text-slate-400 dark:text-slate-500"></i>Transaction history</h2>
           <p class="card-sub" id="tx-summary"></p>
         </div>
         <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -502,14 +510,14 @@
           </div>
           <div>
             <div class="flex items-center justify-between mb-2">
-              <p class="text-sm font-bold">Co-founders</p>
+              <p class="text-sm font-semibold">Co-founders</p>
               <button type="button" id="s-add-founder" class="btn btn-secondary !py-1.5 text-xs"><i data-icon="userplus" class="h-3.5 w-3.5"></i>Add co-founder</button>
             </div>
             <div id="s-founders" class="space-y-2"></div>
             <p class="text-[11px] text-slate-500 mt-2">The primary financier is pre-selected as the payer for new expenses. Someone who already appears in the ledger cannot be removed until their entries are reassigned or deleted.</p>
           </div>
           <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
-            <p class="text-sm font-bold mb-2">Who can open this ledger</p>
+            <p class="text-sm font-semibold mb-2">Who can open this ledger</p>
             <div id="s-members" class="space-y-1.5"></div>
             <div id="s-member-add" class="hidden flex gap-2 mt-2">
               <input id="s-member-email" type="email" class="input" placeholder="co-founder@email.com" autocomplete="off">
@@ -522,7 +530,7 @@
         <fieldset class="s-panel hidden space-y-3 s-editable" data-panel="rates">
           <div class="flex items-start justify-between gap-3 flex-wrap">
             <div>
-              <p class="text-sm font-bold">SAR per one unit of each currency</p>
+              <p class="text-sm font-semibold">SAR per one unit of each currency</p>
               <p id="s-rates-meta" class="text-[11px] text-slate-500"></p>
             </div>
             <button type="button" id="s-rates-reset" class="btn btn-ghost !py-1.5 text-xs">Reset to estimates</button>
@@ -533,14 +541,14 @@
 
         <div class="s-panel hidden space-y-5" data-panel="data">
           <fieldset class="s-editable">
-            <p class="text-sm font-bold mb-2">Defaults for new expenses</p>
+            <p class="text-sm font-semibold mb-2">Defaults for new expenses</p>
             <div class="grid grid-cols-2 gap-3">
               <div><label class="label" for="s-tax-default">Tax / VAT %</label><input id="s-tax-default" type="number" min="0" step="0.01" class="input tabular-nums"></div>
               <div><label class="label" for="s-duty-default">Import duty %</label><input id="s-duty-default" type="number" min="0" step="0.01" class="input tabular-nums"></div>
             </div>
           </fieldset>
           <div>
-            <p class="text-sm font-bold mb-2">Backup and restore</p>
+            <p class="text-sm font-semibold mb-2">Backup and restore</p>
             <div class="flex flex-wrap gap-2">
               <button type="button" id="s-export-json" class="btn btn-secondary"><i data-icon="download" class="h-4 w-4"></i>Download backup</button>
               <label class="btn btn-secondary cursor-pointer needs-write"><i data-icon="upload" class="h-4 w-4"></i>Restore from backup<input id="s-import-file" type="file" accept="application/json,.json" class="sr-only"></label>
@@ -548,7 +556,7 @@
             <p id="s-storage-info" class="text-[11px] text-slate-500 mt-2 flex items-start gap-1.5"></p>
           </div>
           <div class="rounded-xl border border-rose-200 dark:border-rose-900/60 p-3 needs-write">
-            <p class="text-sm font-bold text-rose-700 dark:text-rose-400">Danger zone</p>
+            <p class="text-sm font-semibold text-rose-700 dark:text-rose-400">Danger zone</p>
             <p class="text-xs text-slate-500 mt-1 mb-2">Deletes every expense, repayment and setting in this ledger, for everyone.</p>
             <button type="button" id="s-clear" class="btn btn-danger !py-1.5 text-xs"><i data-icon="trash" class="h-3.5 w-3.5"></i>Clear all data</button>
           </div>
@@ -701,8 +709,8 @@ const slug = s => String(s || 'ledger').toLowerCase().replace(/[^a-z0-9]+/g, '-'
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 const avatar = (f, size = 'h-7 w-7 text-[10px]') => f
-  ? `<span class="inline-flex items-center justify-center rounded-full font-bold text-white shrink-0 ${size}" style="background:${esc(f.color)}">${esc(initials(f.name))}</span>`
-  : `<span class="inline-flex items-center justify-center rounded-full font-bold text-white shrink-0 bg-slate-400 ${size}">?</span>`;
+  ? `<span class="inline-flex items-center justify-center rounded-full font-semibold text-white shrink-0 ${size}" style="background:${esc(f.color)}">${esc(initials(f.name))}</span>`
+  : `<span class="inline-flex items-center justify-center rounded-full font-semibold text-white shrink-0 bg-slate-400 ${size}">?</span>`;
 const catBadge = id => { const c = CATEGORIES.find(x => x.id === id) || CATEGORIES[CATEGORIES.length - 1]; return `<span class="badge" style="background:${c.color}1a;color:${c.color}">${icon(c.icon, 'h-3 w-3')}${esc(c.id)}</span>`; };
 
 /* =========================================================
@@ -715,7 +723,7 @@ const catBadge = id => { const c = CATEGORIES.find(x => x.id === id) || CATEGORI
 const state = { company: '', primaryId: '', founders: [], rates: {}, ratesSource: '', ratesUpdatedAt: null, defaults: { taxPct: 15, dutyPct: 5 }, expenses: [], repayments: [], settingsUpdatedAt: null };
 const caps = { mode: 'cloud', config: null, auth: null, db: null, user: null, email: '', viewerId: '', isOwner: false, readOnly: false };
 const runtime = { ready: false, status: 'connecting', subs: [], seen: { settings: false, expenses: false, repayments: false }, members: [], authBound: false };
-const ui = { search: '', sort: 'date-desc', cats: new Set(), payers: new Set(), selected: new Set(), editingId: null, showLog: false, tab: 'team' };
+const ui = { search: '', sort: 'date-desc', cats: new Set(), payers: new Set(), selected: new Set(), editingId: null, equalParts: null, showLog: false, tab: 'team' };
 let lastDeleted = null;
 const CONFIG_KEY = 'cfl:firebase-config';
 
@@ -981,25 +989,57 @@ async function flushSettings() {
   if (!settingsSync.timer) settingsSync.dirty = false;
 }
 
+/* ---------- Bulk writes ---------- */
+// Firestore applies each batch completely or not at all, and takes up to 500 writes per batch.
+async function commitOps(ops) {
+  if (navigator.onLine === false) { toast('You are offline. Connect to the internet and try again.', 'error'); return 'none'; }
+  let done = 0;
+  for (const part of chunk(ops, 450)) {
+    const ok = await cloudWrite(() => { const b = caps.db.batch(); part.forEach(op => op(b)); return b.commit(); });
+    if (!ok) return done ? 'partial' : 'none';
+    done++;
+  }
+  return 'all';
+}
+const setOps = (col, list) => list.map(x => b => b.set(caps.db.collection(col).doc(x.id), cleanDoc(x)));
+const deleteOps = (col, list) => list.map(x => b => b.delete(caps.db.collection(col).doc(String(x.id))));
+const setSettingsOp = body => b => b.set(caps.db.collection('settings').doc('main'), cleanDoc(body));
+// The settings document that `data` would give, without changing what is on screen.
+function settingsBodyOf(data) {
+  const now = settingsBody(), at = state.settingsUpdatedAt;
+  applySettings(data); const body = settingsBody();
+  applySettings(now); state.settingsUpdatedAt = at;
+  return body;
+}
+// An edit still waiting to be saved must not overwrite settings that are about to be replaced.
+function dropPendingSettings() { clearTimeout(settingsSync.timer); settingsSync.timer = null; settingsSync.queued = false; settingsSync.dirty = false; }
+
 /* ---------- Store facade used by the UI ---------- */
 const store = {
   async putExpense(e) { return cloudWrite(() => caps.db.collection('expenses').doc(String(e.id)).set(cleanDoc(e))); },
   async removeExpenses(ids) { let ok = true; for (const id of ids) ok = (await cloudWrite(() => caps.db.collection('expenses').doc(String(id)).delete())) && ok; return ok; },
   async putRepayment(r) { return cloudWrite(() => caps.db.collection('repayments').doc(String(r.id)).set(cleanDoc(r))); },
   async removeRepayment(id) { return cloudWrite(() => caps.db.collection('repayments').doc(String(id)).delete()); },
+  // Both return 'all' (done), 'none' (nothing changed) or 'partial' (stopped part-way).
   async clearAll() {
-    for (const group of chunk(state.expenses.map(e => e.id), 10)) await Promise.all(group.map(id => cloudWrite(() => caps.db.collection('expenses').doc(String(id)).delete())));
-    for (const group of chunk(state.repayments.map(r => r.id), 10)) await Promise.all(group.map(id => cloudWrite(() => caps.db.collection('repayments').doc(String(id)).delete())));
-    applySettings(null); await cloudWrite(() => caps.db.collection('settings').doc('main').set(cleanDoc(settingsBody())));
-    return true;
+    dropPendingSettings();
+    const body = settingsBodyOf(null), result = await commitOps([setSettingsOp(body), ...deleteOps('expenses', state.expenses), ...deleteOps('repayments', state.repayments)]);
+    if (result === 'all') applySettings(body);
+    return result;
   },
+  // Writes the backup first and deletes what is not in it last, so a failure never leaves an empty ledger.
   async replaceAll(data) {
-    const exps = data.expenses.filter(e => e && e.id), reps = (data.repayments || []).filter(r => r && r.id);
-    await this.clearAll();
-    applySettings(data); await cloudWrite(() => caps.db.collection('settings').doc('main').set(cleanDoc(settingsBody())));
-    for (const group of chunk(exps, 10)) await Promise.all(group.map(e => cloudWrite(() => caps.db.collection('expenses').doc(String(e.id)).set(cleanDoc(e)))));
-    for (const group of chunk(reps, 10)) await Promise.all(group.map(r => cloudWrite(() => caps.db.collection('repayments').doc(String(r.id)).set(cleanDoc(r)))));
-    return true;
+    const withId = x => Object.assign({}, x, { id: String(x.id || uid()) });
+    const exps = data.expenses.map(withId), reps = (data.repayments || []).map(withId);
+    const extra = (now, next) => { const keep = new Set(next.map(x => x.id)); return now.filter(x => !keep.has(String(x.id))); };
+    dropPendingSettings();
+    const body = settingsBodyOf(data);
+    const result = await commitOps([
+      setSettingsOp(body), ...setOps('expenses', exps), ...setOps('repayments', reps),
+      ...deleteOps('expenses', extra(state.expenses, exps)), ...deleteOps('repayments', extra(state.repayments, reps))
+    ]);
+    if (result === 'all') applySettings(body);
+    return result;
   }
 };
 
@@ -1078,6 +1118,34 @@ function settlementPlan(net) {
   }
   return plan;
 }
+// What is still open between each two people once debts in both directions, repayments and
+// circular debts (A owes B, B owes C, C owes A) are cancelled out. When every net position is
+// zero nothing is left here, so the rows always agree with the settlement plan.
+function openBalances(ids, owes, repaid) {
+  const left = {}; ids.forEach(a => { left[a] = {}; ids.forEach(b => { left[a][b] = 0; }); });
+  ids.forEach((a, i) => ids.slice(i + 1).forEach(b => {
+    const d = (owes[a][b] - repaid[a][b]) - (owes[b][a] - repaid[b][a]);
+    if (d > EPS) left[a][b] = d; else if (d < -EPS) left[b][a] = -d;
+  }));
+  const findCycle = () => {
+    const done = new Set(), path = [];
+    const visit = a => {
+      const at = path.indexOf(a); if (at >= 0) return path.slice(at);
+      if (done.has(a)) return null;
+      path.push(a);
+      for (const b of ids) if (left[a][b] > 0) { const c = visit(b); if (c) return c; }
+      path.pop(); done.add(a); return null;
+    };
+    for (const a of ids) { const c = visit(a); if (c) return c; }
+    return null;
+  };
+  for (let c; (c = findCycle());) {
+    const hops = c.map((a, i) => [a, c[(i + 1) % c.length]]);
+    const amt = Math.min(...hops.map(([a, b]) => left[a][b]));
+    hops.forEach(([a, b]) => { const v = left[a][b] - amt; left[a][b] = v > EPS ? v : 0; });
+  }
+  return left;
+}
 function computeLedger() {
   const ids = state.founders.map(f => f.id);
   const zero = () => Object.fromEntries(ids.map(id => [id, 0]));
@@ -1106,14 +1174,20 @@ function computeLedger() {
   const net = zero();
   ids.forEach(id => { net[id] = paid[id] - share[id]; });
   ids.forEach(a => ids.forEach(b => { net[a] += repaid[a][b]; net[b] -= repaid[a][b]; }));
-  const relations = [];
+  const relations = [], left = openBalances(ids, owes, repaid);
   ids.forEach(a => ids.forEach(b => {
-    if (a !== b && owes[a][b] > EPS) relations.push({ from: a, to: b, gross: owes[a][b], repaid: repaid[a][b], remaining: Math.max(0, owes[a][b] - repaid[a][b]) });
+    if (a !== b && (owes[a][b] > EPS || left[a][b] > EPS)) {
+      const gross = owes[a][b], remaining = left[a][b];
+      relations.push({ from: a, to: b, gross, repaid: repaid[a][b], remaining, offset: gross - repaid[a][b] - remaining, progress: gross > EPS ? Math.min(100, Math.max(0, (gross - remaining) / gross * 100)) : 0 });
+    }
   }));
   relations.sort((x, y) => y.remaining - x.remaining);
   const totalOwed = relations.reduce((s, r) => s + r.gross, 0);
   const outstanding = ids.reduce((s, id) => s + Math.max(0, net[id]), 0);
-  return { ids, paid, share, net, owes, repaid, relations, totalSAR, totalOwed, totalRepaid, outstanding, byCat, currencies, plan: settlementPlan(net) };
+  // Progress compares net positions with and without repayments, so indirect payments count too
+  const toSettle = ids.reduce((s, id) => s + Math.max(0, paid[id] - share[id]), 0);
+  const settledPct = outstanding <= EPS ? 100 : (toSettle > EPS ? Math.min(100, Math.max(0, (toSettle - outstanding) / toSettle * 100)) : 0);
+  return { toSettle, settledPct, ids, paid, share, net, owes, repaid, relations, totalSAR, totalOwed, totalRepaid, outstanding, byCat, currencies, plan: settlementPlan(net) };
 }
 
 /* =========================================================
@@ -1148,6 +1222,8 @@ function renderStatus() {
   };
   const [d, label, title] = map[runtime.status] || map.connecting;
   el.innerHTML = `${d}<span class="hidden sm:inline">${label}</span>`; el.title = title;
+  // Tell the control panel (index.html) so its sidebar can show the ledger's connection state.
+  try { if (window.parent !== window) window.parent.postMessage({ type: 'cfp:status', tool: 'finance', status: runtime.status, label }, location.origin); } catch (e) { /* ignore */ }
   const nt = $('#notice');
   if (runtime.status === 'lost') {
     nt.classList.remove('hidden');
@@ -1160,7 +1236,6 @@ function renderStats(L) {
   const active = CATEGORIES.filter(c => L.byCat[c.id] > EPS);
   const top = active.slice().sort((a, b) => L.byCat[b.id] - L.byCat[a.id])[0];
   const last = state.expenses.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-  const repaidPct = L.totalOwed > EPS ? Math.min(100, L.totalRepaid / L.totalOwed * 100) : 0;
   const cards = [
     { label: 'Total spent', value: fmtNum(L.totalSAR), unit: 'SAR', icon: 'wallet', tone: 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400',
       sub: count ? `${L.currencies.size} currenc${L.currencies.size === 1 ? 'y' : 'ies'}, averaging ${fmtNum(L.totalSAR / count)} per item` : 'Nothing logged yet' },
@@ -1169,17 +1244,16 @@ function renderStats(L) {
     { label: 'Active categories', value: String(active.length), unit: `of ${CATEGORIES.length}`, icon: 'layers', tone: 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400',
       sub: top ? `Largest: ${top.id} at ${fmtPct(L.byCat[top.id] / L.totalSAR * 100)}%` : 'No categories in use' },
     { label: 'Outstanding balance', value: fmtNum(L.outstanding), unit: 'SAR', icon: 'scale',
-      tone: L.outstanding > EPS ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400',
-      sub: L.totalOwed > EPS ? `${fmtPct(repaidPct)}% of debts already repaid` : 'Nothing to settle' }
+      tone: L.outstanding > EPS ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400' : 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400',
+      sub: L.toSettle > EPS || L.outstanding > EPS ? `${fmtPct(L.settledPct)}% already settled` : 'Nothing to settle' }
   ];
   $('#stats').innerHTML = cards.map(c => `
-    <div class="card p-4 sm:p-5 flex items-start justify-between gap-3">
+    <div class="card p-4 sm:p-5">
       <div class="min-w-0">
         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">${c.label}</p>
-        <p class="stat-value mt-1 truncate">${c.value}${c.unit ? `<span class="text-xs sm:text-sm font-semibold text-slate-400 ml-1">${c.unit}</span>` : ''}</p>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">${esc(c.sub)}</p>
+        <p class="stat-value mt-1 truncate">${c.value}${c.unit ? `<span class="font-sans text-xs sm:text-sm font-medium text-slate-400 ml-1">${c.unit}</span>` : ''}</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">${esc(c.sub)}</p>
       </div>
-      <div class="h-9 w-9 shrink-0 rounded-xl flex items-center justify-center ${c.tone}">${icon(c.icon, 'h-4 w-4')}</div>
     </div>`).join('');
 }
 
@@ -1192,7 +1266,7 @@ function donut(parts, total) {
   }).join('') : '';
   return `<svg viewBox="0 0 100 100" class="w-36 h-36 sm:w-40 sm:h-40" role="img" aria-label="Spending by category">
     <circle cx="50" cy="50" r="${r}" fill="none" stroke-width="14" class="stroke-slate-100 dark:stroke-slate-800"/>${segs}
-    <text x="50" y="48" text-anchor="middle" font-size="9" font-weight="800" class="fill-slate-900 dark:fill-white">${fmtNum(total, 0)}</text>
+    <text x="50" y="48" text-anchor="middle" font-size="9" font-weight="500" font-family="IBM Plex Mono, ui-monospace, monospace" class="fill-slate-900 dark:fill-white">${fmtNum(total, 0)}</text>
     <text x="50" y="58" text-anchor="middle" font-size="5" class="fill-slate-500">SAR in total</text></svg>`;
 }
 function renderCategories(L) {
@@ -1206,7 +1280,7 @@ function renderCategories(L) {
         <span class="flex items-center gap-2 min-w-0"><span class="h-2.5 w-2.5 rounded-sm shrink-0" style="background:${p.color}"></span><span class="truncate">${esc(p.id)}</span></span>
         <span class="tabular-nums font-semibold shrink-0">${fmtMoney(p.value)} <span class="text-xs font-medium text-slate-400">${fmtPct(pct)}%</span></span>
       </div>
-      <div class="bar mt-1.5 !h-1.5"><div style="width:${pct}%;background:${p.color}"></div></div>
+      <div class="bar mt-2"><div style="width:${pct}%;background:${p.color}"></div></div>
     </div>`;
   }).join('') : `<p class="text-sm text-slate-500">No spending yet. Each category appears here once it has an expense.</p>`;
 }
@@ -1218,53 +1292,55 @@ function renderCapital(L) {
     const paid = L.paid[f.id] || 0, share = L.share[f.id] || 0, net = L.net[f.id] || 0;
     const pct = total > EPS ? paid / total * 100 : 0;
     const pos = Math.abs(net) < EPS
-      ? `<span class="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">${icon('check', 'h-3 w-3')}Settled</span>`
+      ? `<span class="stamp">${icon('check', 'h-3 w-3')}Settled</span>`
       : net > 0 ? `<span class="badge bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400">Is owed ${fmtMoney(net)}</span>`
                 : `<span class="badge bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400">Owes ${fmtMoney(-net)}</span>`;
     return `<div>
       <div class="flex items-center justify-between gap-2 text-sm">
-        <div class="flex items-center gap-2 min-w-0">${avatar(f)}<span class="font-semibold truncate">${esc(f.name)}</span>${f.id === state.primaryId ? `<span class="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Primary</span>` : ''}</div>
-        <div class="text-right shrink-0"><span class="font-bold tabular-nums">${fmtMoney(paid)}</span><span class="text-xs text-slate-400"> (${fmtPct(pct)}%)</span></div>
+        <div class="flex items-center gap-2 min-w-0">${avatar(f)}<span class="font-semibold truncate">${esc(f.name)}</span>${f.id === state.primaryId ? `<span class="text-xs text-slate-400 dark:text-slate-500">Primary</span>` : ''}</div>
+        <div class="text-right shrink-0"><span class="fig font-medium">${fmtMoney(paid)}</span><span class="text-xs text-slate-400"> (${fmtPct(pct)}%)</span></div>
       </div>
-      <div class="bar mt-1.5"><div style="width:${pct}%;background:${esc(f.color)}"></div></div>
+      <div class="bar mt-2"><div style="width:${pct}%;background:${esc(f.color)}"></div></div>
       <div class="flex items-center justify-between gap-2 mt-1.5 text-[11px] text-slate-500"><span>Share of costs <span class="tabular-nums font-semibold text-slate-700 dark:text-slate-300">${fmtMoney(share)}</span></span>${pos}</div>
     </div>`;
   }).join('');
 }
 function renderRepayments(L) {
-  const pct = L.totalOwed > EPS ? Math.min(100, L.totalRepaid / L.totalOwed * 100) : 0;
+  const pct = L.toSettle > EPS || L.outstanding > EPS ? L.settledPct : 0;
   $('#rp-overview').innerHTML = `
     <div class="flex items-end justify-between gap-3">
-      <div><p class="text-xs text-slate-500 dark:text-slate-400">Outstanding to settle</p><p class="text-2xl font-extrabold tracking-tight tabular-nums">${fmtMoney(L.outstanding)}</p></div>
-      <div class="text-right text-xs text-slate-500 dark:text-slate-400"><div>Repaid ${fmtMoney(Math.min(L.totalRepaid, L.totalOwed))} of ${fmtMoney(L.totalOwed)}</div><div class="font-bold text-slate-700 dark:text-slate-200">${fmtPct(pct)}% repaid</div></div>
+      <div><p class="text-xs text-slate-500 dark:text-slate-400">Outstanding to settle</p><p class="fig text-2xl font-medium">${fmtMoney(L.outstanding)}</p></div>
+      <div class="text-right text-xs text-slate-500 dark:text-slate-400"><div>Repaid so far ${fmtMoney(L.totalRepaid)}</div><div class="font-medium text-slate-700 dark:text-slate-200">${fmtPct(pct)}% settled</div></div>
     </div>
-    <div class="bar mt-2 !h-2.5"><div class="bg-brand-500" style="width:${pct}%"></div></div>`;
+    <div class="bar mt-2"><div class="bg-brand-500" style="width:${pct}%"></div></div>`;
   $('#rp-relations').innerHTML = L.relations.length ? L.relations.map(r => {
-    const p = r.gross > EPS ? Math.min(100, r.repaid / r.gross * 100) : 0;
+    const p = r.progress;
+    const other = r.offset > EPS ? `, ${fmtMoney(r.offset)} settled through other balances`
+      : r.offset < -EPS ? (r.remaining < EPS ? `, ${fmtMoney(-r.offset)} of it counted towards other balances` : `, plus ${fmtMoney(-r.offset)} from other payments`) : '';
     const done = r.remaining < EPS;
     return `<div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
       <div class="flex items-center justify-between gap-2 text-sm">
-        <div class="flex items-center gap-1.5 min-w-0">${avatar(founderById(r.from), 'h-6 w-6 text-[9px]')}<span class="font-semibold truncate">${esc(founderName(r.from))}</span><span class="text-slate-400">${icon('arrow', 'h-3.5 w-3.5')}</span>${avatar(founderById(r.to), 'h-6 w-6 text-[9px]')}<span class="font-semibold truncate">${esc(founderName(r.to))}</span></div>
-        <span class="tabular-nums font-bold shrink-0 ${done ? 'text-emerald-600 dark:text-emerald-400' : ''}">${done ? 'Settled' : fmtMoney(r.remaining)}</span>
+        <div class="flex items-center gap-1.5 min-w-0">${avatar(founderById(r.from), 'h-6 w-6 text-[9px]')}<span class="font-medium truncate" title="${esc(founderName(r.from))}">${esc(founderName(r.from).split(' ')[0])}</span><span class="text-slate-400 shrink-0">${icon('arrow', 'h-3.5 w-3.5')}</span>${avatar(founderById(r.to), 'h-6 w-6 text-[9px]')}<span class="font-medium truncate" title="${esc(founderName(r.to))}">${esc(founderName(r.to).split(' ')[0])}</span></div>
+        ${done ? `<span class="stamp shrink-0">${icon('check', 'h-3 w-3')}Settled</span>` : `<span class="fig font-medium shrink-0">${fmtMoney(r.remaining)}</span>`}
       </div>
-      <div class="bar mt-2"><div class="${done ? 'bg-emerald-500' : 'bg-brand-500'}" style="width:${p}%"></div></div>
-      <div class="flex justify-between text-[11px] text-slate-500 mt-1"><span>Owed ${fmtMoney(r.gross)}, repaid ${fmtMoney(r.repaid)}</span><span>${fmtPct(p)}%</span></div>
+      <div class="bar mt-2"><div class="${done ? 'bg-slate-300 dark:bg-slate-600' : 'bg-brand-500'}" style="width:${p}%"></div></div>
+      <div class="flex justify-between text-[11px] text-slate-500 mt-1"><span>Owed ${fmtMoney(r.gross)}, repaid ${fmtMoney(r.repaid)}${other}</span><span>${fmtPct(p)}%</span></div>
     </div>`;
   }).join('') : `<div class="md:col-span-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-sm text-slate-500 text-center">No debts yet. Once an expense is shared, this shows who owes the payer.</div>`;
   $('#rp-plan').innerHTML = L.plan.length
     ? `<p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Fewest transfers to settle everything</p>` + L.plan.map((p, i) => `
       <div class="flex items-center justify-between gap-2 text-sm py-2 border-t border-slate-100 dark:border-slate-800">
         <span class="min-w-0 truncate"><span class="font-semibold">${esc(founderName(p.from))}</span> pays <span class="font-semibold">${esc(founderName(p.to))}</span></span>
-        <span class="flex items-center gap-2 shrink-0"><span class="tabular-nums font-bold">${fmtMoney(p.amount)}</span>${caps.readOnly ? '' : `<button type="button" class="btn btn-secondary !px-2 !py-1 text-xs" data-plan="${i}">Record</button>`}</span>
+        <span class="flex items-center gap-2 shrink-0"><span class="fig font-medium">${fmtMoney(p.amount)}</span>${caps.readOnly ? '' : `<button type="button" class="btn btn-secondary !px-2 !py-1 text-xs" data-plan="${i}">Record</button>`}</span>
       </div>`).join('')
-    : (L.relations.length ? `<p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">${icon('check', 'h-3.5 w-3.5')}Everyone is square. Nothing left to settle.</p>` : '');
+    : (L.relations.length ? `<p class="text-xs font-medium text-brand-700 dark:text-brand-400 flex items-center gap-1">${icon('check', 'h-3.5 w-3.5')}Everyone is square. Nothing left to settle.</p>` : '');
   const log = state.repayments.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   $('#rp-log-toggle').innerHTML = `${icon('chevron', 'h-3.5 w-3.5 transition-transform ' + (ui.showLog ? 'rotate-180' : ''))}${ui.showLog ? 'Hide' : 'Show'} repayment log (${log.length})`;
   $('#rp-log-wrap').classList.toggle('hidden', !ui.showLog);
   $('#rp-log').innerHTML = log.length ? log.map(r => `
     <div class="flex items-center justify-between gap-2 py-2 text-sm border-t border-slate-100 dark:border-slate-800">
       <div class="min-w-0"><div class="truncate"><span class="font-semibold">${esc(founderName(r.fromId))}</span> paid <span class="font-semibold">${esc(founderName(r.toId))}</span>${r.note ? `<span class="text-slate-500">, ${esc(r.note)}</span>` : ''}</div><div class="text-[11px] text-slate-500">${fmtDate(r.date)}</div></div>
-      <div class="flex items-center gap-1 shrink-0"><span class="tabular-nums font-bold">${fmtMoney(r.amount)}</span>${caps.readOnly ? '' : `<button type="button" class="btn-icon !h-7 !w-7 hover:!text-rose-600" data-del-repay="${esc(r.id)}" aria-label="Delete repayment">${icon('trash', 'h-3.5 w-3.5')}</button>`}</div>
+      <div class="flex items-center gap-1 shrink-0"><span class="fig font-medium">${fmtMoney(r.amount)}</span>${caps.readOnly ? '' : `<button type="button" class="btn-icon !h-7 !w-7 hover:!text-rose-600" data-del-repay="${esc(r.id)}" aria-label="Delete repayment">${icon('trash', 'h-3.5 w-3.5')}</button>`}</div>
     </div>`).join('') : `<p class="text-sm text-slate-500 py-2">No repayments recorded yet.</p>`;
 }
 function founderOptions(selected) { return state.founders.map(f => `<option value="${esc(f.id)}" ${f.id === selected ? 'selected' : ''}>${esc(f.name)}</option>`).join(''); }
@@ -1346,7 +1422,7 @@ function renderTable() {
       <td class="td">${catBadge(e.category)}</td>
       <td class="td"><div class="flex items-center gap-2">${avatar(f, 'h-6 w-6 text-[9px]')}<span class="truncate max-w-[140px]">${esc(founderName(e.payerId))}</span></div></td>
       <td class="td text-right tabular-nums whitespace-nowrap"><div>${fmtMoney(t.total, e.currency)}</div>${e.currency !== BASE ? `<div class="text-[11px] text-slate-500">at ${fmtRate(t.rate)}</div>` : ''}</td>
-      <td class="td text-right tabular-nums font-bold whitespace-nowrap">${fmtMoney(t.totalSAR)}</td>
+      <td class="td text-right fig font-medium whitespace-nowrap">${fmtMoney(t.totalSAR)}</td>
       <td class="td needs-write"><div class="flex items-center justify-end gap-1">${actions(e.id)}</div></td>
     </tr>`;
   }).join('');
@@ -1358,7 +1434,7 @@ function renderTable() {
         <div class="flex-1 min-w-0">
           <div class="flex items-start justify-between gap-2">
             <div class="font-semibold truncate">${esc(e.description)}</div>
-            <div class="text-right shrink-0"><div class="font-bold tabular-nums">${fmtMoney(t.totalSAR)}</div>${e.currency !== BASE ? `<div class="text-[11px] text-slate-500 tabular-nums">${fmtMoney(t.total, e.currency)}</div>` : ''}</div>
+            <div class="text-right shrink-0"><div class="fig font-medium">${fmtMoney(t.totalSAR)}</div>${e.currency !== BASE ? `<div class="text-[11px] text-slate-500 tabular-nums">${fmtMoney(t.total, e.currency)}</div>` : ''}</div>
           </div>
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5 text-[11px] text-slate-500">${catBadge(e.category)}<span class="flex items-center gap-1">${avatar(f, 'h-4 w-4 text-[8px]')}${esc(founderName(e.payerId))}</span><span class="tabular-nums">${fmtDate(e.date)}</span></div>
           <div class="flex items-center justify-between mt-1.5"><span class="text-[11px] text-slate-500 truncate">${splitLabel(e)}${e.notes ? `, ${esc(e.notes)}` : ''}</span><div class="flex gap-1 shrink-0 needs-write">${actions(e.id)}</div></div>
@@ -1390,7 +1466,8 @@ function readSplit() {
     });
     return { mode, shares };
   }
-  return { mode: 'equal', participants: state.founders.map(f => f.id) };
+  // Editing an old entry keeps the people it was split between, even if someone joined since
+  return { mode: 'equal', participants: ui.equalParts ? ui.equalParts.slice() : state.founders.map(f => f.id) };
 }
 function readForm() {
   return {
@@ -1436,7 +1513,7 @@ function updateSplitSum() {
   const sum = $$('#split-custom-rows [data-fid]').reduce((s, row) => s + ($('.split-on', row).checked ? num($('.split-pct', row).value) : 0), 0);
   const el = $('#split-sum'); const ok = Math.abs(sum - 100) < 0.01;
   el.textContent = `Total ${fmtPct(sum)}%`;
-  el.className = 'text-[11px] font-semibold ' + (ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400');
+  el.className = 'text-[11px] font-semibold ' + (ok ? 'text-brand-700 dark:text-brand-400' : 'text-amber-600 dark:text-amber-400');
 }
 function syncRate(fromSettings) {
   const cur = $('#f-cur').value, rate = $('#f-rate');
@@ -1458,6 +1535,9 @@ function syncFormUI() {
   $$('#split-modes label').forEach(l => l.classList.toggle('split-on', $('input', l).checked));
   $('#split-custom').classList.toggle('hidden', mode !== 'custom');
   $('#split-equalize').classList.toggle('hidden', mode !== 'custom');
+  const partial = mode === 'equal' && ui.equalParts && ui.equalParts.length < state.founders.length;
+  $('#split-equal-note').classList.toggle('hidden', !partial);
+  if (partial) $('#split-equal-names').textContent = `Keeps the original split: ${ui.equalParts.map(founderName).join(', ')}.`;
   renderPreview();
 }
 function renderPreview() {
@@ -1465,22 +1545,24 @@ function renderPreview() {
   const e = readForm(), t = totalsOf(e), cur = e.currency;
   const shares = sharesOf(e);
   const modLabel = (label, m) => `${label}${m.mode === 'percent' ? ` (${fmtPct(m.value)}%)` : ''}`;
-  const line = (label, v) => `<div class="flex justify-between py-0.5"><span class="text-slate-600 dark:text-slate-300">${label}</span><span class="tabular-nums">${fmtMoney(v, cur)}</span></div>`;
+  const line = (label, v) => `<div class="flex justify-between py-0.5"><span class="text-slate-600 dark:text-slate-300">${label}</span><span class="fig">${fmtMoney(v, cur)}</span></div>`;
   $('#preview').innerHTML = `
     ${line('Base price', t.base)}
     ${e.tax.on ? line(modLabel('Tax / VAT', e.tax), t.tax) : ''}
     ${e.duty.on ? line(modLabel('Import duties', e.duty), t.duty) : ''}
     ${e.ship.on ? line(modLabel('Shipping', e.ship), t.ship) : ''}
-    <div class="flex justify-between items-end border-t border-slate-200 dark:border-slate-800 mt-2 pt-2">
-      <span class="font-bold">Grand total</span>
-      <div class="text-right"><div class="font-extrabold tabular-nums text-base">${fmtMoney(t.total, cur)}</div>${cur !== BASE ? `<div class="text-xs text-slate-500 tabular-nums">= ${fmtMoney(t.totalSAR)} at ${fmtRate(t.rate)}</div>` : ''}</div>
+    <div class="flex justify-between items-end border-t border-dashed border-slate-300 dark:border-slate-700 mt-2 pt-2">
+      <span class="font-semibold">Grand total</span>
+      <div class="text-right"><div class="fig font-medium text-base">${fmtMoney(t.total, cur)}</div>${cur !== BASE ? `<div class="text-xs text-slate-500 tabular-nums">= ${fmtMoney(t.totalSAR)} at ${fmtRate(t.rate)}</div>` : ''}</div>
     </div>
-    <div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-xs">
+    <div class="mt-2 pt-2 border-t border-dashed border-slate-300 dark:border-slate-700 text-xs">
       <div class="text-slate-500 mb-1">Each person's share in SAR</div>
-      ${Object.entries(shares).map(([id, amt]) => `<div class="flex justify-between py-0.5"><span>${esc(founderName(id))}${id === e.payerId ? ' <span class="text-slate-400">(paid)</span>' : ''}</span><span class="tabular-nums">${fmtNum(amt)}</span></div>`).join('')}
+      ${Object.entries(shares).map(([id, amt]) => `<div class="flex justify-between py-0.5"><span>${esc(founderName(id))}${id === e.payerId ? ' <span class="text-slate-400">(paid)</span>' : ''}</span><span class="fig">${fmtNum(amt)}</span></div>`).join('')}
     </div>`;
 }
 function fillForm(e) {
+  const parts = e.split && e.split.mode === 'equal' ? (e.split.participants || []).filter(id => founderById(id)) : [];
+  ui.equalParts = parts.length ? parts : null;
   $('#f-date').value = e.date || nowLocal(); $('#f-desc').value = e.description || '';
   $('#f-cat').value = e.category; $('#f-payer').value = e.payerId; $('#f-cur').value = e.currency || BASE;
   $('#f-rate').value = e.rate ?? ''; $('#f-base').value = e.base ?? '';
@@ -1492,7 +1574,7 @@ function fillForm(e) {
   syncRate(false); syncFormUI();
 }
 function resetForm(full) {
-  ui.editingId = null;
+  ui.editingId = null; ui.equalParts = null;
   $('#f-date').value = nowLocal(); $('#f-desc').value = ''; $('#f-base').value = ''; $('#f-notes').value = '';
   if (full) { $('#f-cat').value = CATEGORIES[0].id; $('#f-cur').value = BASE; $('#f-payer').value = state.primaryId; }
   $('#f-tax-on').checked = true;   $('#f-tax-mode').value = 'percent'; $('#f-tax-val').value = state.defaults.taxPct;
@@ -1646,7 +1728,6 @@ function buildStatement() {
   const period = exps.length ? `${fmtDate(exps[0].date, false)} to ${fmtDate(exps[exps.length - 1].date, false)}` : 'No entries';
   const n = v => `<td class="num">${fmtNum(v)}</td>`;
   const active = CATEGORIES.filter(c => L.byCat[c.id] > EPS);
-  const repaidPct = L.totalOwed > EPS ? Math.min(100, L.totalRepaid / L.totalOwed * 100) : 0;
   let i = 0;
   return `<div class="st">
     <div class="st-head">
@@ -1656,7 +1737,7 @@ function buildStatement() {
     <h2>1. Summary</h2>
     <table class="kv">
       <tr><th>Total capital invested (SAR)</th>${n(L.totalSAR)}<th>Outstanding to settle (SAR)</th>${n(L.outstanding)}</tr>
-      <tr><th>Gross inter-founder debt (SAR)</th>${n(L.totalOwed)}<th>Repaid to date (SAR)</th><td class="num">${fmtNum(L.totalRepaid)} (${fmtPct(repaidPct)}%)</td></tr>
+      <tr><th>Gross inter-founder debt (SAR)</th>${n(L.totalOwed)}<th>Repaid to date (SAR)</th><td class="num">${fmtNum(L.totalRepaid)} (${fmtPct(L.settledPct)}% settled)</td></tr>
       <tr><th>Co-founders</th><td>${state.founders.length}</td><th>Active categories</th><td>${active.length} of ${CATEGORIES.length}</td></tr>
     </table>
     <h2>2. Co-founder positions (SAR)</h2>
@@ -1664,7 +1745,7 @@ function buildStatement() {
       ${state.founders.map(f => { const out = L.ids.reduce((s, id) => s + L.repaid[f.id][id], 0), inn = L.ids.reduce((s, id) => s + L.repaid[id][f.id], 0), net = L.net[f.id]; return `<tr><td>${esc(f.name)}${f.id === state.primaryId ? ' <em>(primary financier)</em>' : ''}</td>${n(L.paid[f.id])}${n(L.share[f.id])}${n(out)}${n(inn)}<td class="num">${net >= 0 ? '+' : '−'}${fmtNum(Math.abs(net))}</td><td>${Math.abs(net) < EPS ? 'Settled' : net > 0 ? 'Is owed' : 'Owes'}</td></tr>`; }).join('')}
     </tbody></table>
     <h2>3. Outstanding balances</h2>
-    ${L.relations.length ? `<table><thead><tr><th>Debtor</th><th>Creditor</th><th class="num">Gross owed</th><th class="num">Repaid</th><th class="num">Remaining</th><th class="num">Progress</th></tr></thead><tbody>${L.relations.map(r => `<tr><td>${esc(founderName(r.from))}</td><td>${esc(founderName(r.to))}</td>${n(r.gross)}${n(r.repaid)}${n(r.remaining)}<td class="num">${fmtPct(r.gross > EPS ? Math.min(100, r.repaid / r.gross * 100) : 0)}%</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No inter-founder debts recorded.</p>'}
+    ${L.relations.length ? `<table><thead><tr><th>Debtor</th><th>Creditor</th><th class="num">Gross owed</th><th class="num">Repaid</th><th class="num">Remaining</th><th class="num">Progress</th></tr></thead><tbody>${L.relations.map(r => `<tr><td>${esc(founderName(r.from))}</td><td>${esc(founderName(r.to))}</td>${n(r.gross)}${n(r.repaid)}${n(r.remaining)}<td class="num">${fmtPct(r.progress)}%</td></tr>`).join('')}</tbody></table><p class="muted">Remaining also takes off debts in the other direction and payments made through another co-founder.</p>` : '<p class="muted">No inter-founder debts recorded.</p>'}
     <h2>4. Suggested settlement</h2>
     ${L.plan.length ? `<table><thead><tr><th>From</th><th>To</th><th class="num">Amount (SAR)</th></tr></thead><tbody>${L.plan.map(p => `<tr><td>${esc(founderName(p.from))}</td><td>${esc(founderName(p.to))}</td>${n(p.amount)}</tr>`).join('')}</tbody></table><p class="muted">Minimum-transfer plan derived from net positions. Cross-debts between the same two people are netted.</p>` : '<p class="muted">All positions are settled.</p>'}
     <h2>5. Spending by category</h2>
@@ -1725,13 +1806,13 @@ function renderSettings(preserve = false) {
   $('#s-rates-meta').textContent = ratesMeta();
   $('#s-rates').innerHTML = CURRENCIES.filter(([c]) => c !== BASE).map(([code, name]) => `
     <label class="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2">
-      <span class="w-10 text-sm font-bold">${code}</span><span class="flex-1 text-xs text-slate-500 truncate">${esc(name)}</span>
+      <span class="w-10 text-sm font-semibold">${code}</span><span class="flex-1 text-xs text-slate-500 truncate">${esc(name)}</span>
       <span class="text-xs text-slate-400 whitespace-nowrap">1 ${code} =</span>
       <input type="number" min="0" step="0.0001" inputmode="decimal" class="input !w-24 !py-1 !px-2 text-right tabular-nums" data-rate="${code}" value="${esc(state.rates[code] ?? '')}" aria-label="SAR per ${code}">
       <span class="text-xs text-slate-400">SAR</span>
     </label>`).join('');
   $('#s-tax-default').value = state.defaults.taxPct; $('#s-duty-default').value = state.defaults.dutyPct;
-  $('#s-storage-info').innerHTML = `${icon('check', 'h-3.5 w-3.5 text-emerald-500 mt-0.5')}<span>Stored in your Firebase project "${esc(caps.config && caps.config.firebase ? caps.config.firebase.projectId : '')}" and shared with everyone on the access list. Download a backup now and then; restore it here on any device.</span>`;
+  $('#s-storage-info').innerHTML = `${icon('check', 'h-3.5 w-3.5 text-brand-600 dark:text-brand-400 mt-0.5')}<span>Stored in your Firebase project "${esc(caps.config && caps.config.firebase ? caps.config.firebase.projectId : '')}" and shared with everyone on the access list. Download a backup now and then; restore it here on any device.</span>`;
   renderMembers();
   $$('#settings-modal fieldset.s-editable').forEach(f => { f.disabled = caps.readOnly; });
   $('#s-readonly-note').classList.toggle('hidden', !caps.readOnly);
@@ -1780,14 +1861,23 @@ async function removeFounder(id) {
 function importJSON(file) {
   const reader = new FileReader();
   reader.onload = async () => {
+    let data;
     try {
-      const data = JSON.parse(reader.result);
-      if (!data || !Array.isArray(data.expenses) || !Array.isArray(data.founders)) throw new Error('Not a ledger backup');
-      if (!(await ask(`Replace the current ledger with "${data.company || 'backup'}" (${data.expenses.length} expenses, ${(data.repayments || []).length} repayments)? ${caps.mode === 'cloud' ? 'This replaces it for everyone and cannot be undone.' : 'This cannot be undone.'}`, { ok: 'Replace', danger: true }))) return;
-      closeSettings(); toast('Restoring the backup', 'info');
-      await store.replaceAll(data);
-      resetForm(true); toast('Backup restored.', 'success');
-    } catch (e) { toast('That file is not a valid ledger backup.', 'error'); }
+      data = JSON.parse(reader.result);
+      const rows = [].concat(data.expenses, data.repayments || []);
+      if (!Array.isArray(data.expenses) || !Array.isArray(data.founders) || !data.founders.some(f => f && f.id)) throw new Error('Not a ledger backup');
+      if (data.repayments && !Array.isArray(data.repayments)) throw new Error('Not a ledger backup');
+      if (rows.some(x => !x || typeof x !== 'object' || String(x.id || '').includes('/'))) throw new Error('Damaged entries');
+    } catch (e) { return toast('That file is not a valid ledger backup. Nothing was changed.', 'error'); }
+    if (!(await ask(`Replace the current ledger with "${data.company || 'backup'}" (${data.expenses.length} expenses, ${(data.repayments || []).length} repayments)? This replaces it for everyone. A copy of the current ledger is downloaded first.`, { ok: 'Replace', danger: true }))) return;
+    if (!(await saveFile(`${slug(state.company)}_before-restore_${fileStamp()}.json`, backupJSON()))) return;
+    closeSettings(); toast('Restoring the backup', 'info');
+    let result;
+    try { result = await store.replaceAll(data); }
+    catch (e) { console.warn('Restore failed', e); result = 'none'; }
+    if (result === 'all') { resetForm(true); toast('Backup restored.', 'success'); }
+    else if (result === 'none') toast('The backup was not restored. Nothing was changed.', 'error', { duration: 9000 });
+    else toast('The restore stopped part-way. Restore the same file again to finish, or restore the "before-restore" copy just downloaded to go back.', 'error', { duration: 20000 });
   };
   reader.readAsText(file);
 }
@@ -1812,6 +1902,8 @@ function setupTheme() {
   applyTheme(resolveDark());
   try { new MutationObserver(() => applyTheme(resolveDark())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) { /* ignore */ }
   try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(resolveDark())); } catch (e) { /* ignore */ }
+  // The control panel and the path editor share this setting: follow changes made there.
+  window.addEventListener('storage', ev => { if (ev.key === THEME_KEY) applyTheme(resolveDark()); });
 }
 // Promise-based confirmation that works where window.confirm is blocked.
 function ask(message, { ok = 'Confirm', danger = false } = {}) {
@@ -1829,11 +1921,11 @@ function ask(message, { ok = 'Confirm', danger = false } = {}) {
   });
 }
 function toast(msg, type = 'info', opts = {}) {
-  const tone = { info: 'text-brand-600 dark:text-brand-400', success: 'text-emerald-500', error: 'text-rose-500', warn: 'text-amber-500' }[type] || '';
+  const tone = { info: 'text-brand-600 dark:text-brand-400', success: 'text-brand-600 dark:text-brand-400', error: 'text-rose-500', warn: 'text-amber-500' }[type] || '';
   const ic = { info: 'info', success: 'check', error: 'alert', warn: 'alert' }[type] || 'info';
   const el = document.createElement('div');
   el.className = 'card px-3.5 py-3 flex items-start gap-3 text-sm shadow-lg toast-in';
-  el.innerHTML = `<span class="mt-0.5 ${tone}">${icon(ic, 'h-4 w-4')}</span><div class="flex-1 min-w-0">${esc(msg)}</div>${opts.action ? `<button type="button" class="font-bold text-brand-700 dark:text-brand-400 hover:underline shrink-0" data-act>${esc(opts.action.label)}</button>` : ''}<button type="button" class="btn-icon !h-6 !w-6 shrink-0" data-close aria-label="Dismiss">${icon('x', 'h-3.5 w-3.5')}</button>`;
+  el.innerHTML = `<span class="mt-0.5 ${tone}">${icon(ic, 'h-4 w-4')}</span><div class="flex-1 min-w-0">${esc(msg)}</div>${opts.action ? `<button type="button" class="font-semibold text-brand-700 dark:text-brand-400 hover:underline shrink-0" data-act>${esc(opts.action.label)}</button>` : ''}<button type="button" class="btn-icon !h-6 !w-6 shrink-0" data-close aria-label="Dismiss">${icon('x', 'h-3.5 w-3.5')}</button>`;
   $('#toasts').appendChild(el);
   let gone = false;
   const remove = () => { if (gone) return; gone = true; el.classList.add('toast-out'); setTimeout(() => el.remove(), 200); };
@@ -1936,11 +2028,15 @@ function bindEvents() {
   $('#s-duty-default').addEventListener('input', ev => { state.defaults.dutyPct = num(ev.target.value); scheduleSettingsWrite(); });
   $('#s-export-json').addEventListener('click', () => runExport('json'));
   $('#s-import-file').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; if (f && !caps.readOnly) importJSON(f); ev.target.value = ''; });
+  $('#split-equal-all').addEventListener('click', () => { ui.equalParts = null; syncFormUI(); });
   $('#s-clear').addEventListener('click', async () => {
     if (caps.readOnly) return;
     if (!(await ask(`Delete every expense, repayment and setting in this ledger${caps.mode === 'cloud' ? ', for everyone' : ''}? Download a backup first if you might need it.`, { ok: 'Delete everything', danger: true }))) return;
     closeSettings(); toast('Clearing the ledger', 'info');
-    await store.clearAll(); lsSet(ONBOARD_KEY, '1'); resetForm(true); toast('Ledger cleared.', 'info');
+    const result = await store.clearAll();
+    if (result === 'none') return toast('The ledger was not cleared. Nothing was changed.', 'error', { duration: 9000 });
+    if (result === 'partial') return toast('Clearing stopped part-way, so some entries are still there. Try again to finish.', 'error', { duration: 12000 });
+    lsSet(ONBOARD_KEY, '1'); resetForm(true); toast('Ledger cleared.', 'info');
   });
   window.addEventListener('beforeunload', () => { if (settingsSync.timer) { clearTimeout(settingsSync.timer); flushSettings(); } });
 

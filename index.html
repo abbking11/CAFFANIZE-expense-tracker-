@@ -805,6 +805,14 @@ function renderGate(mode, extra) {
         <button type="button" id="g-create" class="btn btn-secondary w-full">Create account</button>
       </form>
       <div class="flex items-start justify-between gap-3 mt-3 text-xs"><button type="button" id="g-forgot" class="text-brand-700 dark:text-brand-400 font-semibold hover:underline shrink-0">Forgot password?</button><span class="text-slate-500 text-right">First time here? Create an account with the email the owner put on the access list.</span></div>`;
+  } else if (mode === 'verify') {
+    sub.textContent = 'Verify your email';
+    body.innerHTML = `
+      <p class="text-sm text-slate-600 dark:text-slate-300">Confirm that <b>${esc(caps.email)}</b> is yours. Send the email, open the link in it, then come back here.</p>
+      <p id="g-verify-note" class="hidden" role="status"></p>
+      <div class="flex gap-2 mt-4"><button type="button" id="g-verified" class="btn btn-primary flex-1">I have verified</button><button type="button" id="g-send" class="btn btn-secondary flex-1">Send email</button></div>
+      <div class="flex justify-between gap-3 mt-3 text-xs font-semibold text-brand-700 dark:text-brand-400"><button type="button" id="g-signout" class="hover:underline py-1">Sign out</button>${extra ? '<button type="button" id="g-later" class="hover:underline py-1">Not now</button>' : ''}</div>`;
+    showVerifyNote();
   } else if (mode === 'noaccess') {
     sub.textContent = 'Access needed';
     body.innerHTML = `
@@ -847,12 +855,53 @@ function saveSetup() {
 async function onAuth(user) {
   stopSubs(); runtime.ready = false; runtime.seen = { settings: false, expenses: false, repayments: false };
   document.body.classList.add('is-loading');
-  if (!user) { caps.user = null; caps.email = ''; caps.viewerId = ''; caps.isOwner = false; renderGate('signin'); return; }
+  if (!user) { caps.user = null; caps.email = ''; caps.viewerId = ''; caps.isOwner = false; verifyNote = null; renderGate('signin'); return; }
   caps.user = user; caps.email = String(user.email || '').toLowerCase(); caps.viewerId = caps.email;
   caps.isOwner = !!caps.config.ownerEmail && caps.email === caps.config.ownerEmail;
+  await checkAccess();
+}
+
+/* ---------- Email verification ----------
+   The Firestore rules decide who gets in; this only guides people through it. Until the rules require a verified
+   email, an unverified member may still choose "Not now" (remembered for this tab, shared with the control panel). */
+const VERIFY_LATER_KEY = 'cfl:verify-later';
+const verifyLater = () => { try { return sessionStorage.getItem(VERIFY_LATER_KEY) === caps.email; } catch (e) { return false; } };
+let verifyNote = null;   // { text, ok } shown on the verification screen
+async function isVerified() {
+  const u = caps.auth.currentUser;
+  if (!u || !u.emailVerified) return false;
+  const t = await u.getIdTokenResult();
+  if (!(t.claims && t.claims.email_verified)) await u.getIdToken(true);   // the old token would still be refused by the rules
+  return true;
+}
+async function sendVerification() {
+  const u = caps.auth.currentUser; if (!u) return;
+  try { await u.sendEmailVerification(); verifyNote = { ok: true, text: 'Verification email sent. Check your inbox and spam folder.' }; }
+  catch (e) { verifyNote = { ok: false, text: 'The verification email was not sent. ' + authMessage(e) }; }
+  showVerifyNote();
+}
+async function confirmVerified(quiet) {
+  const u = caps.auth.currentUser; if (!u) return;
+  try {
+    await u.reload();
+    if (caps.auth.currentUser !== u) return;
+    if (u.emailVerified) { verifyNote = null; await checkAccess(); return; }
+    if (!quiet) verifyNote = { ok: false, text: 'Not verified yet. Open the link in the email first, then try again.' };
+  } catch (e) { if (!quiet) verifyNote = { ok: false, text: authMessage(e) }; }
+  if (!quiet) showVerifyNote();
+}
+// Coming back from the email tab: check without needing another click.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#g-verified')) confirmVerified(true); });
+function showVerifyNote() {
+  const el = $('#g-verify-note'); if (!el) return;
+  el.className = 'rounded-lg text-sm px-3 py-2 mt-3 ' + (!verifyNote ? 'hidden' : verifyNote.ok ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400' : 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300');
+  el.textContent = verifyNote ? verifyNote.text : '';
+}
+async function checkAccess() {
   renderGate('loading', 'Checking access');
   try {
-    const ok = await checkMembership();
+    const verified = await isVerified(), ok = await checkMembership();
+    if (!verified && !(ok && verifyLater())) { renderGate('verify', ok); return; }
     if (!ok) { renderGate('noaccess'); return; }
   } catch (e) { renderGate('error', 'Could not check access: ' + ((e && e.message) || e)); return; }
   setStatus('connecting'); startCloud();
@@ -868,19 +917,18 @@ async function checkMembership() {
   try { await ref.set({ email: caps.email, role: 'owner', addedAt: new Date().toISOString(), addedBy: caps.email }); caps.isOwner = true; return true; }
   catch (e) { if (e && e.code === 'permission-denied') return false; throw e; }
 }
-async function recheckAccess() { renderGate('loading', 'Checking access'); try { if (await checkMembership()) { setStatus('connecting'); startCloud(); } else renderGate('noaccess'); } catch (e) { renderGate('error', (e && e.message) || String(e)); } }
 async function doSignIn(create) {
   const email = ($('#g-email') || {}).value || '', pass = ($('#g-pass') || {}).value || '';
   if (!email.trim() || !pass) return gateError('Enter your email and password.');
   if (create && pass.length < 6) return gateError('Choose a password of at least 6 characters.');
   setGateBusy(true);
-  try { if (create) await caps.auth.createUserWithEmailAndPassword(email.trim(), pass); else await caps.auth.signInWithEmailAndPassword(email.trim(), pass); }
+  try { if (create) { await caps.auth.createUserWithEmailAndPassword(email.trim(), pass); await sendVerification(); } else await caps.auth.signInWithEmailAndPassword(email.trim(), pass); }
   catch (e) { setGateBusy(false); gateError(authMessage(e)); }
 }
 function authMessage(e) {
   const c = String((e && e.code) || '');
   if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'Email or password is incorrect. If you have not created an account yet, tap "Create account".';
-  if (c.includes('email-already-in-use')) return 'An account with this email already exists. Sign in instead.';
+  if (c.includes('email-already-in-use')) return 'An account with this email already exists. Sign in instead. If you did not create it, use "Forgot password?" to take it back.';
   if (c.includes('invalid-email')) return 'That email address does not look right.';
   if (c.includes('weak-password')) return 'Choose a stronger password (at least 6 characters).';
   if (c.includes('too-many-requests')) return 'Too many attempts. Wait a few minutes and try again.';
@@ -909,7 +957,7 @@ function startCloud() {
   const db = caps.db;
   const onErr = err => {
     console.warn('Live subscription ended', err);
-    if (err && err.code === 'permission-denied') { stopSubs(); runtime.ready = false; document.body.classList.add('is-loading'); renderGate('noaccess'); }
+    if (err && err.code === 'permission-denied') { stopSubs(); runtime.ready = false; document.body.classList.add('is-loading'); const u = caps.auth.currentUser; if (u && !u.emailVerified) checkAccess(); else if (u) renderGate('noaccess'); }
     else setStatus('lost');
   };
   runtime.subs.push(db.collection('settings').doc('main').onSnapshot(snap => {
@@ -1065,7 +1113,7 @@ function renderMembers() {
       ${caps.isOwner && m.role !== 'owner' ? `<button type="button" class="btn-icon !h-7 !w-7 hover:!text-rose-600" data-rm-member="${esc(em)}" aria-label="Remove ${esc(em)}">${icon('x', 'h-3.5 w-3.5')}</button>` : ''}
     </div>`; }).join('') : `<p class="text-sm text-slate-500">Nobody else yet.</p>`;
   $('#s-member-add').classList.toggle('hidden', !caps.isOwner);
-  $('#s-members-note').textContent = caps.isOwner ? 'People you add sign in with that email and a password they choose on the sign-in screen.' : 'Only the owner can change this list.';
+  $('#s-members-note').textContent = caps.isOwner ? 'People you add create an account with that email, then verify it using the link they are sent.' : 'Only the owner can change this list.';
 }
 
 /* ---------- Downloads ---------- */
@@ -2053,7 +2101,10 @@ function bindEvents() {
     if (b.id === 'g-create') doSignIn(true);
     else if (b.id === 'g-forgot') forgotPassword();
     else if (b.id === 'g-signout') signOut();
-    else if (b.id === 'g-retry') recheckAccess();
+    else if (b.id === 'g-retry') checkAccess();
+    else if (b.id === 'g-send') { b.disabled = true; sendVerification().finally(() => { b.disabled = false; }); }
+    else if (b.id === 'g-verified') { b.disabled = true; confirmVerified().finally(() => { b.disabled = false; }); }
+    else if (b.id === 'g-later') { try { sessionStorage.setItem(VERIFY_LATER_KEY, caps.email); } catch (e) { /* ignore */ } checkAccess(); }
     else if (b.id === 'g-copy') copySnippet();
     else if (b.id === 'g-continue') startFirebase();
     else if (b.id === 'g-reload') location.reload();
